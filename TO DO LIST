@@ -1,0 +1,104 @@
+AIM :
+         Create a simple Java Swing to-do list application that displays tasks in a JList and lets the user add and remove tasks through a text field and buttons.
+
+ALGORITHM :
+•	Create main GUI window (JFrame) and layout components.
+•	Use a DefaultListModel<String> as the model for a JList<String> to hold tasks.
+•	Provide a JTextField for entering a new task and an Add button to append the text to the model.
+•	Provide a Remove button that removes the currently selected item(s) from the model.
+•	Add keyboard shortcuts: Enter to add, Delete to remove selected.
+•	Keep GUI responsive by creating it on the Event Dispatch Thread (EDT).
+
+PROGRAM :
+  import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+public class ToDoListApp {
+    private JFrame frame;
+    private DefaultListModel<String> listModel;
+    private JList<String> taskList;
+    private JTextField inputField;
+    private JButton addButton;
+    private JButton removeButton;
+ public ToDoListApp() {
+        initComponents(); }
+private void initComponents() {
+        frame = new JFrame("Simple To-Do List");
+       frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(400, 350);
+        frame.setLocationRelativeTo(null);
+        listModel = new DefaultListModel<>();
+        taskList = new JList<>(listModel);
+        taskList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane listScroll = new JScrollPane(taskList);
+        inputField = new JTextField();
+        addButton = new JButton("Add");
+        removeButton = new JButton("Remove");
+        JPanel inputPanel = new JPanel(new BorderLayout(6, 6));
+        inputPanel.add(inputField, BorderLayout.CENTER);
+        inputPanel.add(addButton, BorderLayout.EAST);
+        JPanel controlPanel = new JPanel(new BorderLayout(6, 6));
+        controlPanel.add(removeButton, BorderLayout.WEST);
+        Container cp = frame.getContentPane();
+        cp.setLayout(new BorderLayout(10, 10));
+        cp.add(new JLabel("Tasks:"), BorderLayout.NORTH);
+        cp.add(listScroll, BorderLayout.CENTER);
+        JPanel south = new JPanel(new BorderLayout(6,6));
+        south.add(inputPanel, BorderLayout.CENTER);
+        south.add(controlPanel, BorderLayout.SOUTH);
+        cp.add(south, BorderLayout.SOUTH);
+        ActionListener addAction = e -> {
+            String text = inputField.getText().trim();
+            if (!text.isEmpty()) {
+                listModel.addElement(text);
+                System.out.println("Added: " + text);
+                inputField.setText("");
+                inputField.requestFocusInWindow();
+            } else {
+                Toolkit.getDefaultToolkit().beep();
+            }
+        };
+        addButton.addActionListener(addAction);
+        inputField.addActionListener(addAction);
+        removeButton.addActionListener(e -> removeSelectedTask());
+        taskList.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_DELETE) {
+                    removeSelectedTask();
+                }
+            }
+        });
+        taskList.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    int idx = taskList.locationToIndex(e.getPoint());
+                    if (idx >= 0) {
+                        String current = listModel.getElementAt(idx);
+                        String updated = JOptionPane.showInputDialog(frame, "Edit task:", current);
+                        if (updated != null) {
+                            updated = updated.trim();
+                            if (!updated.isEmpty()) {
+                                listModel.set(idx, updated);
+                                System.out.println("Edited: " + current + " -> " + updated); }} } } }
+        });
+    }
+    private void removeSelectedTask() {
+        int sel = taskList.getSelectedIndex();
+        if (sel >= 0) {
+            String removed = listModel.remove(sel);
+            System.out.println("Removed: " + removed);
+        } else {
+            Toolkit.getDefaultToolkit().beep(); } }
+    public void show() {
+        frame.setVisible(true); }
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            ToDoListApp app = new ToDoListApp();
+            app.show();
+           });
+           }}
+
+OUTPUT :
+        Added : Assignment completed successfully
